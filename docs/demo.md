@@ -17,6 +17,12 @@ The captures come from the Playwright scenario against a production Next.js buil
 
 The browser test also exercises both conflict decisions, multi-tab draft preservation, stale session recovery, corrupt record isolation, revalidation of an unconfirmed cached receipt, and IndexedDB deletion. The [API integration tests](../tests/api.test.ts) include an injected database receipt failure and session revocation while a write is waiting on a database lock. [Browser test](../tests/field.spec.ts) · [Run locally](../README.md#verify-and-demonstrate)
 
+## Quick reviewer check: retry after a lost acknowledgement
+
+1. Open [the browser scenario, lines 145–173](https://github.com/naraya07pedro-spec/fieldsync/blob/5a3e685e2c9af4fd8cb2bc5cc8c9b228f0251ac1/tests/field.spec.ts#L145-L173). It interrupts the first response after a task is created, restarts the gateway and database, and opens the app again.
+2. Compare the [pending outbox capture](demo/07-pending-after-interrupted-ack.png) with the test's assertions after retry: the task appears once and the matching creation appears once in the activity log. The capture shows the retry waiting, not the outcome by itself.
+3. See [the CI run for the same commit](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/45025085206). This is a test on synthetic accounts, not a production reliability measurement.
+
 ## Local verification
 
 Node 22.23.5, Chromium 156.0.8078.79, and Docker PostgreSQL 17.12.
