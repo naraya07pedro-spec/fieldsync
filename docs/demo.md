@@ -23,6 +23,12 @@ The browser test also exercises both conflict decisions, multi-tab draft preserv
 2. Compare the [pending outbox capture](demo/07-pending-after-interrupted-ack.png) with the test's assertions after retry: the task appears once and the matching creation appears once in the activity log. The capture shows the retry waiting, not the outcome by itself.
 3. See [the CI run for the same commit](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/45025085206). This is a test on synthetic accounts, not a production reliability measurement.
 
+## Quick reviewer check: a successful write with a failed local checkpoint
+
+1. Open [the snapshot quota scenario, lines 267–288](https://github.com/naraya07pedro-spec/fieldsync/blob/e6b1cbccefa52091fca31af7d8df786a266edf36/tests/field.spec.ts#L267-L288). Alice queues a task offline; the test then injects a failure specifically into the `snapshots` IndexedDB store before reconnecting.
+2. Bob sees the task, proving the server accepted the mutation even though Alice sees **Storage unavailable** and still has one unsynced entry. The [checkpoint capture](demo/10-checkpoint-failure-retains-receipt.png) shows the intermediate failure state, not successful checkpointing.
+3. After reload removes the injected fault, the assertions require zero unsynced entries, one task, and one corresponding activity entry. [Current tested baseline CI](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/50502011688) passed this synthetic Chromium scenario. This is a storage-fault recovery example, not a guarantee against permanent device or browser storage loss.
+
 ## Local verification
 
 Node 22.23.5, Chromium 156.0.8078.79, and Docker PostgreSQL 17.12.
