@@ -2,6 +2,13 @@
 
 FieldSync is an Apache-2.0 offline-first collaboration platform for field crews. The vertical slice covers workspace sign-in, project checklists, assignments, activity, and explicit conflict resolution.
 
+## Reviewer quick paths
+
+- [Lost acknowledgement: one task and one activity entry after retry](docs/demo.md#quick-reviewer-check-retry-after-a-lost-acknowledgement).
+- [Server accepted the write, but the local checkpoint failed: recover without duplicate effects](docs/demo.md#quick-reviewer-check-a-successful-write-with-a-failed-local-checkpoint).
+
+Both are synthetic browser-test scenarios with explicit evidence and limitations, not production reliability measurements.
+
 ## Run locally
 
 Use Node.js 22 or later, npm, Docker Compose, and OpenSSL. Commands below assume Bash and run from the repository root.
