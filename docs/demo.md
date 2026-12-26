@@ -29,6 +29,12 @@ The browser test also exercises both conflict decisions, multi-tab draft preserv
 2. Bob sees the task, proving the server accepted the mutation even though Alice sees **Storage unavailable** and still has one unsynced entry. The [checkpoint capture](demo/10-checkpoint-failure-retains-receipt.png) shows the intermediate failure state, not successful checkpointing.
 3. After reload removes the injected fault, the assertions require zero unsynced entries, one task, and one corresponding activity entry. [Current tested baseline CI](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/50502011688) passed this synthetic Chromium scenario. This is a storage-fault recovery example, not a guarantee against permanent device or browser storage loss.
 
+## Quick reviewer check: session expiry and workspace revocation
+
+1. Read [the reauthentication scenario, lines 291–307](https://github.com/naraya07pedro-spec/fieldsync/blob/0c1c8c55b34ead75c41a68945fd76f1bb2f4da44/tests/field.spec.ts#L291-L307). Bob queues an edit offline, his test session expires, and reconnect shows **Sign in**. Alice still cannot see the edit. After Bob signs in again as the same actor, Alice sees the edit and Bob's queue reaches zero unsynced items.
+2. Read [the authorization scenario, lines 309–336](https://github.com/naraya07pedro-spec/fieldsync/blob/0c1c8c55b34ead75c41a68945fd76f1bb2f4da44/tests/field.spec.ts#L309-L336). A signed-in viewer can read but has no Add task button. A direct mutation receives [HTTP 403](demo/04-viewer-rejection.json). After the fixture removes that viewer's membership while disconnected, reconnect shows **Access denied** and removes the previously visible task. [The capture](demo/09-revoked-workspace-hidden.png) shows that rejected view.
+3. [CI for the pinned revision](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/51826628643) passed the browser and integration suites. These scenarios test synthetic identities and injected expiry/revocation. They do not claim remote revocation can take effect while a browser is offline, nor that local data is inaccessible to the device owner; see the [residual risks](threat-model.md#residual-risk).
+
 ## Local verification
 
 Node 22.23.5, Chromium 156.0.8078.79, and Docker PostgreSQL 17.12.
