@@ -4,6 +4,8 @@ FieldSync is an Apache-2.0 offline-first collaboration platform for field crews.
 
 ## Reviewer quick paths
 
+- [Offline edit survives reload and a clean device profile; both conflict decisions are tested](docs/demo.md#quick-reviewer-check-offline-conflict-survives-reconnection-and-a-clean-profile).
+
 - [Lost acknowledgement: one task and one activity entry after retry](docs/demo.md#quick-reviewer-check-retry-after-a-lost-acknowledgement).
 - [Server accepted the write, but the local checkpoint failed: recover without duplicate effects](docs/demo.md#quick-reviewer-check-a-successful-write-with-a-failed-local-checkpoint).
 
