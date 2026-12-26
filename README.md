@@ -7,7 +7,9 @@ FieldSync is an Apache-2.0 offline-first collaboration platform for field crews.
 - [Lost acknowledgement: one task and one activity entry after retry](docs/demo.md#quick-reviewer-check-retry-after-a-lost-acknowledgement).
 - [Server accepted the write, but the local checkpoint failed: recover without duplicate effects](docs/demo.md#quick-reviewer-check-a-successful-write-with-a-failed-local-checkpoint).
 
-Both are synthetic browser-test scenarios with explicit evidence and limitations, not production reliability measurements.
+- [Session expiry and workspace revocation: queued edits wait for reauthentication; denied viewers lose access on reconnect](docs/demo.md#quick-reviewer-check-session-expiry-and-workspace-revocation).
+
+These are synthetic browser-test scenarios with explicit evidence and limitations, not production reliability measurements.
 
 ## Run locally
 
