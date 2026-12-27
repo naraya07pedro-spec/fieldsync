@@ -254,4 +254,55 @@ test('FieldSync PostgreSQL integration', async (suite) => {
     }
   });
 
+  await suite.test('mutation receipts are isolated by actor and workspace', async () => {
+    const sharedId = randomUUID();
+    const alexOp = {...project, id: sharedId, entityId: randomUUID(), title: 'Alex scoped project'};
+    const blairOp = {...project, id: sharedId, entityId: randomUUID(), title: 'Blair scoped project'};
+    const otherOp = {...project, id: sharedId, entityId: randomUUID(), title: 'Other workspace scoped project'};
+    const blairHeaders = headers(blair, fixture.blair);
+    const otherEndpoint = '/api/workspaces/' + fixture.other;
+    const beforeField = (await read()).json();
+    // Give the same actor a temporary, authorized role in the second test workspace.
+    await pool.query('INSERT INTO memberships VALUES ($1,$2,$3)', [fixture.other, fixture.alex.id, 'editor']);
+    try {
+      const beforeOther = (await read(headers(), otherEndpoint)).json();
+      const [alexResponse, blairResponse, otherResponse] = await Promise.all([
+        write(alexOp), write(blairOp, blairHeaders), write(otherOp, headers(), otherEndpoint),
+      ]);
+      for (const response of [alexResponse, blairResponse, otherResponse]) {
+        assert.equal(response.statusCode, 200);
+        assert.equal(response.json().status, 'applied');
+      }
+      const fieldRevisions = [alexResponse.json().revision, blairResponse.json().revision];
+      assert.deepEqual(new Set(fieldRevisions), new Set([
+        String(BigInt(beforeField.revision) + 1n), String(BigInt(beforeField.revision) + 2n),
+      ]));
+      assert.equal(otherResponse.json().revision, String(BigInt(beforeOther.revision) + 1n));
+
+      const fieldState = (await read()).json();
+      const otherState = (await read(headers(), otherEndpoint)).json();
+      assert.equal(fieldState.projects.length, beforeField.projects.length + 2);
+      assert.equal(otherState.projects.length, beforeOther.projects.length + 1);
+      assert.equal(fieldState.activity.length, beforeField.activity.length + 2);
+      assert.equal(otherState.activity.length, beforeOther.activity.length + 1);
+      for (const op of [alexOp, blairOp]) {
+        assert.ok(fieldState.projects.some((item: {id: string}) => item.id === op.entityId));
+        assert.ok(!otherState.projects.some((item: {id: string}) => item.id === op.entityId));
+      }
+      assert.ok(otherState.projects.some((item: {id: string}) => item.id === otherOp.entityId));
+      assert.ok(!fieldState.projects.some((item: {id: string}) => item.id === otherOp.entityId));
+
+      assert.deepEqual((await write(alexOp)).json(), alexResponse.json());
+      assert.deepEqual((await write(blairOp, blairHeaders)).json(), blairResponse.json());
+      assert.deepEqual((await write(otherOp, headers(), otherEndpoint)).json(), otherResponse.json());
+      assert.equal((await write({...alexOp, title: 'Changed content'})).statusCode, 409);
+      assert.equal((await write({...otherOp, title: 'Changed elsewhere'}, headers(), otherEndpoint)).statusCode, 409);
+      assert.deepEqual((await read()).json(), fieldState);
+      assert.deepEqual((await read(headers(), otherEndpoint)).json(), otherState);
+    } finally {
+      await pool.query('DELETE FROM memberships WHERE workspace_id=$1 AND user_id=$2', [fixture.other, fixture.alex.id]);
+    }
+    assert.equal((await read(headers(), otherEndpoint)).statusCode, 403);
+  });
+
 });
