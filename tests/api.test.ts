@@ -305,4 +305,42 @@ test('FieldSync PostgreSQL integration', async (suite) => {
     assert.equal((await read(headers(), otherEndpoint)).statusCode, 403);
   });
 
+  await suite.test('concurrent conflict decisions close one proposal exactly once', async () => {
+    const before = (await read()).json();
+    const current = before.tasks.find((item: Task) => item.id === task.entityId) as Task;
+    const stale = {...edit, id: randomUUID(), version: current.version - 1, title: 'Competing decision proposal'};
+    const conflict = (await write(stale)).json();
+    assert.equal(conflict.status, 'conflict');
+    const unresolved = (await read()).json();
+    assert.equal(unresolved.revision, String(BigInt(before.revision) + 1n));
+    assert.deepEqual(unresolved.conflicts, [{operation: stale, receipt: conflict}]);
+
+    const keep = {kind: 'conflict.keep', id: randomUUID(), entityId: current.id,
+      resolves: stale.id, title: stale.title} as const;
+    const apply = {...stale, id: randomUUID(), version: current.version, resolves: stale.id};
+    const replies = await Promise.all([write(keep), write(apply)]);
+    for (const response of replies) assert.equal(response.statusCode, 200);
+    const results = replies.map((response) => response.json());
+    assert.deepEqual(results.map((receipt) => receipt.status).sort(), ['applied', 'rejected']);
+
+    const final = (await read()).json();
+    assert.equal(final.revision, String(BigInt(unresolved.revision) + 1n));
+    assert.deepEqual(final.conflicts, []);
+    const finalTask = final.tasks.find((item: Task) => item.id === current.id);
+    if (results[0].status === 'applied') {
+      assert.deepEqual(finalTask, current);
+      assert.deepEqual(final.activity, unresolved.activity);
+    } else {
+      assert.deepEqual(finalTask, {...current, title: apply.title, done: apply.done,
+        assigneeId: apply.assigneeId, version: current.version + 1});
+      assert.equal(final.activity.length, unresolved.activity.length + 1);
+      assert.equal(final.activity[0].resolves, stale.id);
+    }
+
+    // Lost acknowledgements of either decision must return its original outcome.
+    assert.deepEqual((await write(keep)).json(), results[0]);
+    assert.deepEqual((await write(apply)).json(), results[1]);
+    assert.deepEqual((await read()).json(), final);
+  });
+
 });
