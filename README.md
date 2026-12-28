@@ -11,7 +11,9 @@ FieldSync is an Apache-2.0 offline-first collaboration platform for field crews.
 
 - [Session expiry and workspace revocation: queued edits wait for reauthentication; denied viewers lose access on reconnect](docs/demo.md#quick-reviewer-check-session-expiry-and-workspace-revocation).
 
-These are synthetic browser-test scenarios with explicit evidence and limitations, not production reliability measurements.
+- [Concurrent conflict decisions: one outcome applies, the other is rejected; lost-ack retries preserve both outcomes](https://github.com/naraya07pedro-spec/fieldsync/blob/5e7c81e1bfdd9c3cdd467fa906a1aad3336e3e23/tests/api.test.ts#L308-L343). [Verified CI](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/52199641470) for the pinned revision.
+
+These are synthetic browser and integration-test scenarios with explicit evidence and limitations, not production reliability measurements.
 
 ## Run locally
 
