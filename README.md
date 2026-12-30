@@ -13,6 +13,8 @@ FieldSync is an Apache-2.0 offline-first collaboration platform for field crews.
 
 - [Concurrent conflict decisions: one outcome applies, the other is rejected; lost-ack retries preserve both outcomes](https://github.com/naraya07pedro-spec/fieldsync/blob/5e7c81e1bfdd9c3cdd467fa906a1aad3336e3e23/tests/api.test.ts#L308-L343). [Verified CI](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/52199641470) for the pinned revision.
 
+- [Actor/workspace-scoped idempotency: the same mutation ID can be used independently by authorized actors and workspaces; changed-payload replays return 409 and revoked access returns 403](https://github.com/naraya07pedro-spec/fieldsync/blob/bc2694a833df98782f12f68582022839a04fb5a6/tests/api.test.ts#L257-L306). [Verified CI](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/52178808880) for the pinned revision.
+
 These are synthetic browser and integration-test scenarios with explicit evidence and limitations, not production reliability measurements.
 
 ## Run locally
