@@ -15,6 +15,8 @@ FieldSync is an Apache-2.0 offline-first collaboration platform for field crews.
 
 - [Actor/workspace-scoped idempotency: the same mutation ID can be used independently by authorized actors and workspaces; changed-payload replays return 409 and revoked access returns 403](https://github.com/naraya07pedro-spec/fieldsync/blob/bc2694a833df98782f12f68582022839a04fb5a6/tests/api.test.ts#L257-L306). [Verified CI](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/52178808880) for the pinned revision.
 
+- [Corrupt local storage recovery](https://github.com/naraya07pedro-spec/fieldsync/blob/fa7d27792398f9a683bcdf5eba1f732878ada7be/tests/field.spec.ts#L226-L264): an invalid snapshot and malformed outbox record surface warnings; an unverified receipt is replayed, a healthy edit reaches another browser, and the malformed-record warning remains. [Storage eviction boundary](https://github.com/naraya07pedro-spec/fieldsync/blob/fa7d27792398f9a683bcdf5eba1f732878ada7be/tests/field.spec.ts#L339-L374): explicit IndexedDB deletion loses an unsent edit while server-persisted work remains available. [Passing CI for this revision](https://github.com/naraya07pedro-spec/fieldsync/actions/runs/52683520250).
+
 These are synthetic browser and integration-test scenarios with explicit evidence and limitations, not production reliability measurements.
 
 ## Run locally
